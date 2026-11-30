@@ -1,8 +1,8 @@
 # cli-manager
 
-Unified CLI version tracker and local binary installer for **Windows (`windows-x64`)** and **macOS Apple Silicon (`macos-arm64`)**.
+Manage command-line tools across your devices with one shared config. Pin versions by platform and choose when to update each machine.
 
-All CLI tools and their approved baseline versions are declared in `cli-config.yaml`. Binaries are downloaded directly from official upstream releases into `cli-exec/<platform>/` on each machine (ignored by Git) and exposed globally via a single user `PATH` shim directory (`cli-exec/<platform>/bin/`), so both humans and AI coding agents can invoke tools from any working directory without `cd`-ing into this repository.
+On Windows x64 and Apple Silicon Macs, the installer reads `cli-config.yaml` and installs each tool under `cli-exec/<platform>/` (ignored by Git). A single `bin/` directory on your `PATH` lets you and your coding agents run those tools from any project.
 
 ## Features
 
