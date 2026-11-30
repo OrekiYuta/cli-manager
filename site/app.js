@@ -18,12 +18,11 @@ async function loadData() {
 }
 
 function renderPlatformVersions(tool) {
-    const labels = { "macos-arm64": "macOS", "windows-x64": "Windows" };
-    const rows = Object.entries(labels).map(([platform, label]) => {
-        const version = tool.currentVersions?.[platform] ??
-            (tool.platforms?.includes(platform) ? tool.currentVersion : null);
+    const platforms = Object.keys(tool.currentVersions ?? {});
+    const rows = (platforms.length ? platforms : tool.platforms ?? []).map((platform) => {
+        const version = tool.currentVersions?.[platform] ?? tool.currentVersion;
         const value = version ? `v${escapeHtml(version)}` : "Not configured";
-        return `<dt>${label}</dt><dd><code class="version-code">${value}</code></dd>`;
+        return `<dt>${escapeHtml(platform)}</dt><dd><code class="version-code">${value}</code></dd>`;
     });
     return `<dl class="platform-versions">${rows.join("")}</dl>`;
 }
