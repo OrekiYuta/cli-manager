@@ -7,7 +7,7 @@ All CLI tools and their approved baseline versions are declared in `cli-config.y
 ## Features
 
 - **Single Configuration (`cli-config.yaml`)**: Declares which CLI tools to manage, their pinned current versions, official links, and per-OS download assets.
-- **Global Shims for AI & Terminal Use**: `setup-path` adds `cli-exec/<platform>/bin` to the user `PATH` once and creates a global `cli` command plus per-tool shims (`gh`, `uv`, `opencode`, `claude`, etc.).
+- **Global Shims for AI & Terminal Use**: `setup-path` registers `cli-exec/<platform>/bin` and creates the `cli` command. Installing a tool adds its command to that directory.
 - **Zero Third-Party Python Dependencies**: Written in pure Python 3 standard library (`urllib`, `zipfile`, `tarfile`, `hashlib`, etc.).
 - **Weekly Version Dashboard (GitHub Pages)**: A single scheduled GitHub Actions workflow checks upstream latest versions weekly, updates `site/data.json`, and publishes the status dashboard to GitHub Pages without touching your pinned versions.
 
@@ -42,6 +42,8 @@ cli-manager/
 
 ## Quick Start
 
+The configured commands are `gh`, `oc`, `elastic` (the new `@elastic/cli`), `vercel`, `wrangler`, `tccli`, and `aws` (AWS CLI v2). Use Python 3.10+ with pip for `tccli`; the three npm tools (`elastic`, `vercel`, and `wrangler`) also require a compatible Node.js and npm on PATH. Packages are installed inside the checkout, not globally.
+
 ### 1. Register the shim directory in your user `PATH` (once per machine)
 
 **Windows (PowerShell or Git Bash):**
@@ -66,7 +68,7 @@ cli install --all
 
 # Install or update a single tool
 cli install gh
-cli update opencode
+cli update oc
 
 # Re-download all tools to match cli-config.yaml
 cli update --all

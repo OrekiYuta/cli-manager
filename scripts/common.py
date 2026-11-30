@@ -9,6 +9,7 @@ import platform
 import re
 import shutil
 import stat
+import subprocess
 import sys
 import tarfile
 import urllib.error
@@ -52,7 +53,10 @@ def detect_platform() -> str:
 
 def _unquote(value: str) -> str:
     if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
-        return value[1:-1]
+        inner = value[1:-1]
+        if value[0] == '"':
+            inner = inner.replace("\\\\", "\\")
+        return inner
     return value
 
 
@@ -92,7 +96,7 @@ def _parse_yaml_fallback(text: str) -> Dict[str, Any]:
             stack.append((indent, child))
         else:
             parsed_val: Any = _unquote(val)
-            if parsed_val.isdigit():
+            if isinstance(parsed_val, str) and parsed_val.isdigit():
                 parsed_val = int(parsed_val)
             parent[key] = parsed_val
 
@@ -139,6 +143,14 @@ def fetch_json(url: str, headers: Optional[Dict[str, str]] = None, timeout: int 
     return json.loads(fetch_text(url, headers=req_headers, timeout=timeout))
 
 
+def _github_headers() -> Dict[str, str]:
+    headers: Dict[str, str] = {"Accept": "application/vnd.github+json"}
+    gh_token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if gh_token:
+        headers["Authorization"] = f"Bearer {gh_token}"
+    return headers
+
+
 def query_latest_version(tool_id: str, tool_spec: Dict[str, Any]) -> str:
     """Query the upstream latest stable version for a tool definition."""
     source = tool_spec.get("source") or {}
@@ -146,12 +158,22 @@ def query_latest_version(tool_id: str, tool_spec: Dict[str, Any]) -> str:
 
     if src_type == "github-release":
         repo = source["repo"]
-        headers: Dict[str, str] = {"Accept": "application/vnd.github+json"}
-        gh_token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
-        if gh_token:
-            headers["Authorization"] = f"Bearer {gh_token}"
-        data = fetch_json(f"https://api.github.com/repos/{repo}/releases/latest", headers=headers)
+        data = fetch_json(
+            f"https://api.github.com/repos/{repo}/releases/latest",
+            headers=_github_headers(),
+        )
         tag = str(data.get("tag_name", "")).strip()
+        return tag.lstrip("v")
+
+    if src_type == "github-tags":
+        repo = source["repo"]
+        data = fetch_json(
+            f"https://api.github.com/repos/{repo}/tags?per_page=10",
+            headers=_github_headers(),
+        )
+        if not isinstance(data, list) or not data:
+            raise ValueError(f"No tags returned for {repo}")
+        tag = str(data[0].get("name", "")).strip()
         return tag.lstrip("v")
 
     if src_type == "npm":
@@ -159,10 +181,16 @@ def query_latest_version(tool_id: str, tool_spec: Dict[str, Any]) -> str:
         data = fetch_json(f"https://registry.npmjs.org/{package}/latest")
         return str(data.get("version", "")).strip().lstrip("v")
 
+    if src_type == "pypi":
+        package = source["package"]
+        data = fetch_json(f"https://pypi.org/pypi/{package}/json")
+        return str(data.get("info", {}).get("version", "")).strip().lstrip("v")
+
     if src_type == "text-url":
         url = source["url"]
         text = fetch_text(url).strip()
-        match = re.search(r"(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)", text)
+        pattern = source.get("regex") or r"(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)"
+        match = re.search(pattern, text)
         if not match:
             raise ValueError(f"Could not parse version for {tool_id} from {url}")
         return match.group(1)
@@ -206,7 +234,7 @@ def verify_checksum(archive_path: Path, checksum_url: str) -> bool:
 
 
 def extract_asset(archive_path: Path, dest_dir: Path, bin_rel_path: str) -> Path:
-    """Extract archive (or copy single binary) into dest_dir and return the executable path."""
+    """Extract archive/installer (or copy single binary) into dest_dir and return the executable path."""
     dest_dir.mkdir(parents=True, exist_ok=True)
     lower_name = archive_path.name.lower()
 
@@ -215,7 +243,18 @@ def extract_asset(archive_path: Path, dest_dir: Path, bin_rel_path: str) -> Path
             zf.extractall(dest_dir)
     elif lower_name.endswith((".tar.gz", ".tgz")):
         with tarfile.open(archive_path, "r:gz") as tf:
-            tf.extractall(dest_dir)
+            tf.extractall(dest_dir, filter="data")
+    elif lower_name.endswith(".msi"):
+        subprocess.run(
+            ["msiexec", "/a", str(archive_path), "/qn", f"TARGETDIR={dest_dir}"],
+            check=True,
+        )
+    elif lower_name.endswith(".pkg"):
+        expanded_dir = dest_dir / "expanded"
+        subprocess.run(
+            ["pkgutil", "--expand-full", str(archive_path), str(expanded_dir)],
+            check=True,
+        )
     else:
         target_bin = dest_dir / Path(bin_rel_path).name
         shutil.copy2(archive_path, target_bin)
@@ -223,11 +262,10 @@ def extract_asset(archive_path: Path, dest_dir: Path, bin_rel_path: str) -> Path
 
     bin_path = dest_dir / Path(bin_rel_path)
     if not bin_path.is_file():
-        # Fallback: search by executable filename inside extracted directory
         exe_name = Path(bin_rel_path).name
-        matches = list(dest_dir.rglob(exe_name))
-        if not matches:
-            raise FileNotFoundError(f"Executable '{bin_rel_path}' not found after extracting {archive_path.name}")
+        matches = [path for path in dest_dir.rglob(exe_name) if path.is_file()]
+        if len(matches) != 1:
+            raise FileNotFoundError(f"Cannot uniquely locate '{bin_rel_path}' in {archive_path.name}")
         bin_path = matches[0]
 
     return bin_path

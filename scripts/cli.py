@@ -61,7 +61,8 @@ def write_shim(plat: str, tool_id: str, target_bin: Path) -> Path:
     if plat.startswith("windows"):
         shim_path = bin_dir / f"{tool_id}.cmd"
         win_rel = rel_target.replace("/", "\\")
-        content = f'@echo off\r\n"%~dp0{win_rel}" %*\r\n'
+        interpreter = f'"{sys.executable}" ' if target_bin.suffix == '.py' else ''
+        content = f'@echo off\n{interpreter}"%~dp0{win_rel}" %*\n'
         shim_path.write_text(content, encoding="utf-8")
         return shim_path
 
@@ -72,13 +73,60 @@ def write_shim(plat: str, tool_id: str, target_bin: Path) -> Path:
     return shim_path
 
 
+def _stage_npm_package(stage_dir: Path, package: str, version: str, bin_rel: str) -> Path:
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    npm_cmd = shutil.which("npm.cmd" if sys.platform.startswith("win") else "npm")
+    if not npm_cmd:
+        raise RuntimeError(f"Installing {package} requires Node.js and npm on PATH")
+    pkg_spec = f"{package}@{version}"
+    log("NPM", f"Installing {pkg_spec} into isolated directory")
+    subprocess.run(
+        [
+            npm_cmd,
+            "install",
+            "--prefix",
+            str(stage_dir),
+            "--no-fund",
+            "--no-audit",
+            pkg_spec,
+        ],
+        check=True,
+    )
+    bin_path = stage_dir / Path(bin_rel)
+    if not bin_path.exists():
+        raise FileNotFoundError(f"Expected npm binary '{bin_rel}' not found after installing {pkg_spec}")
+    return bin_path
+
+
+def _stage_pypi_package(stage_dir: Path, package: str, version: str, bin_rel: str) -> Path:
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    pkg_spec = f"{package}=={version}"
+    log("PYPI", f"Installing {pkg_spec} into a private package directory")
+    subprocess.run(
+        [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
+         "--target", str(stage_dir / "packages"), pkg_spec],
+        check=True,
+    )
+    bin_path = stage_dir / Path(bin_rel)
+    # pip's console scripts embed the install-time interpreter path. Resolve the
+    # official entry point relative to this launcher after staging instead.
+    bin_path.write_text(
+        '#!/usr/bin/env python3\nimport sys\nfrom pathlib import Path\n'
+        'from importlib.metadata import distribution\n'
+        'sys.path.insert(0, str(Path(__file__).resolve().parent / "packages"))\n'
+        f'entry, = distribution({package!r}).entry_points.select(group="console_scripts", name={bin_path.stem!r})\n'
+        'sys.exit(entry.load()())\n', encoding="utf-8"
+    )
+    return bin_path
+
+
 def install_or_update_tool(
     tool_id: str,
     tool_spec: Dict[str, Any],
     plat: str,
     force: bool = False,
 ) -> bool:
-    """Download, verify, extract, and shim one CLI tool for the current platform."""
+    """Download/install, verify, and shim one CLI tool for the current platform."""
     target_version = str(tool_spec["version"]).strip()
     assets = tool_spec.get("assets") or {}
     asset_spec = assets.get(plat)
@@ -90,32 +138,48 @@ def install_or_update_tool(
     if installed and installed.get("version") == target_version and not force:
         exe_rel = installed.get("bin_rel")
         exe_path = tool_install_dir(plat, tool_id) / exe_rel if exe_rel else None
-        if exe_path and exe_path.is_file():
+        if exe_path and exe_path.exists():
             write_shim(plat, tool_id, exe_path)
             log("OK", f"{tool_id} {target_version} is already installed")
             return True
 
-    url = str(asset_spec["url"]).format(version=target_version)
+    asset_type = str(asset_spec.get("type", "archive")).strip()
     bin_rel = str(asset_spec["bin"]).format(version=target_version)
-    checksum_url = asset_spec.get("checksum_url")
-    if checksum_url:
-        checksum_url = str(checksum_url).format(version=target_version)
 
-    filename = url.split("?")[0].rstrip("/").split("/")[-1]
-    log("DOWNLOAD", f"{tool_id} {target_version} <- {url}")
-
-    with tempfile.TemporaryDirectory(prefix=f"cli-mgr-{tool_id}-") as tmp_root:
+    platform_dir(plat).mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=platform_dir(plat), prefix=f".{tool_id}-") as tmp_root:
         tmp_path = Path(tmp_root)
-        archive_path = tmp_path / filename
-        archive_bytes = fetch_bytes(url)
-        archive_path.write_bytes(archive_bytes)
-
-        if checksum_url:
-            verify_checksum(archive_path, checksum_url)
-            log("VERIFY", f"{tool_id}: SHA-256 verified against upstream checksums")
-
         stage_dir = tmp_path / "extracted"
-        extracted_bin = extract_asset(archive_path, stage_dir, bin_rel)
+
+        if asset_type == "npm":
+            package = str(asset_spec["package"])
+            extracted_bin = _stage_npm_package(stage_dir, package, target_version, bin_rel)
+            source_ref = f"npm:{package}@{target_version}"
+            digest = ""
+        elif asset_type == "pypi":
+            package = str(asset_spec["package"])
+            extracted_bin = _stage_pypi_package(stage_dir, package, target_version, bin_rel)
+            source_ref = f"pypi:{package}=={target_version}"
+            digest = ""
+        else:
+            url = str(asset_spec["url"]).format(version=target_version)
+            checksum_url = asset_spec.get("checksum_url")
+            if checksum_url:
+                checksum_url = str(checksum_url).format(version=target_version)
+
+            filename = url.split("?")[0].rstrip("/").split("/")[-1]
+            log("DOWNLOAD", f"{tool_id} {target_version} <- {url}")
+            archive_path = tmp_path / filename
+            archive_path.write_bytes(fetch_bytes(url))
+
+            if checksum_url:
+                verify_checksum(archive_path, checksum_url)
+                log("VERIFY", f"{tool_id}: SHA-256 verified against upstream checksums")
+
+            extracted_bin = extract_asset(archive_path, stage_dir, bin_rel)
+            source_ref = url
+            digest = sha256_file(archive_path)
+
         ensure_executable(extracted_bin)
         actual_bin_rel = extracted_bin.relative_to(stage_dir).as_posix()
 
@@ -124,8 +188,9 @@ def install_or_update_tool(
             "name": tool_spec.get("name", tool_id),
             "version": target_version,
             "platform": plat,
-            "url": url,
-            "sha256": sha256_file(archive_path),
+            "type": asset_type,
+            "source": source_ref,
+            "sha256": digest,
             "bin_rel": actual_bin_rel,
         }
         (stage_dir / META_FILENAME).write_text(
@@ -160,7 +225,6 @@ def setup_path(plat: str) -> None:
     bin_dir = platform_bin_dir(plat).resolve()
     bin_dir.mkdir(parents=True, exist_ok=True)
 
-    # Also create a self-wrapper `cli` command inside bin_dir so AI/users can run `cli` anywhere
     cli_script = Path(__file__).resolve()
     if plat.startswith("windows"):
         wrapper = bin_dir / "cli.cmd"
@@ -292,7 +356,7 @@ def cmd_doctor(config: Dict[str, Any], plat: str, as_json: bool = False) -> int:
             note = f" [WARN: shadowed by {item['which']}]"
         elif item["which"]:
             note = f" -> {item['which']}"
-        print(f"  - {item['id']:<10} configured={item['configured_version']:<10} installed={status:<14}{note}")
+        print(f"  - {item['id']:<10} configured={item['configured_version']:<12} installed={status:<14}{note}")
     return 0
 
 

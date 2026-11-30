@@ -18,49 +18,103 @@ tools:
         bin: "gh_{version}_macOS_arm64/bin/gh"
         checksum_url: "https://github.com/cli/cli/releases/download/v{version}/gh_{version}_checksums.txt"
 
-  uv:
-    name: uv
-    version: "0.11.30"
-    official: "https://docs.astral.sh/uv/"
-    source:
-      type: github-release
-      repo: astral-sh/uv
-    assets:
-      windows-x64:
-        url: "https://github.com/astral-sh/uv/releases/download/{version}/uv-x86_64-pc-windows-msvc.zip"
-        bin: "uv.exe"
-        checksum_url: "https://github.com/astral-sh/uv/releases/download/{version}/uv-x86_64-pc-windows-msvc.zip.sha256"
-      macos-arm64:
-        url: "https://github.com/astral-sh/uv/releases/download/{version}/uv-aarch64-apple-darwin.tar.gz"
-        bin: "uv-aarch64-apple-darwin/uv"
-        checksum_url: "https://github.com/astral-sh/uv/releases/download/{version}/uv-aarch64-apple-darwin.tar.gz.sha256"
-
-  opencode:
-    name: OpenCode CLI
-    version: "2.3.0"
-    official: "https://opencode.ai/"
-    source:
-      type: npm
-      package: "@opencode/cli"
-    assets:
-      windows-x64:
-        url: "https://registry.npmjs.org/@opencode/cli-windows-x64/-/cli-windows-x64-{version}.tgz"
-        bin: "package/bin/opencode.exe"
-      macos-arm64:
-        url: "https://registry.npmjs.org/@opencode/cli-darwin-arm64/-/cli-darwin-arm64-{version}.tgz"
-        bin: "package/bin/opencode"
-
-  claude:
-    name: Claude Code
-    version: "2.1.183"
-    official: "https://docs.anthropic.com/en/docs/claude-code/overview"
+  oc:
+    name: OpenShift CLI
+    version: "4.22.18"
+    official: "https://docs.openshift.com/container-platform/latest/cli_reference/openshift_cli/getting-started-cli.html"
     source:
       type: text-url
-      url: "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/latest"
+      url: "https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/sha256sum.txt"
+      regex: "openshift-client-windows-(\\d+\\.\\d+\\.\\d+)\\.zip"
     assets:
       windows-x64:
-        url: "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/{version}/win32-x64/claude.exe"
-        bin: "claude.exe"
+        url: "https://mirror.openshift.com/pub/openshift-v4/clients/ocp/{version}/openshift-client-windows-{version}.zip"
+        bin: "oc.exe"
+        checksum_url: "https://mirror.openshift.com/pub/openshift-v4/clients/ocp/{version}/sha256sum.txt"
       macos-arm64:
-        url: "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/{version}/darwin-arm64/claude"
-        bin: "claude"
+        url: "https://mirror.openshift.com/pub/openshift-v4/clients/ocp/{version}/openshift-client-mac-arm64-{version}.tar.gz"
+        bin: "oc"
+        checksum_url: "https://mirror.openshift.com/pub/openshift-v4/clients/ocp/{version}/sha256sum.txt"
+
+  elastic:
+    name: Elastic CLI
+    version: "0.7.0"
+    official: "https://github.com/elastic/cli"
+    source:
+      type: npm
+      package: "@elastic/cli"
+    assets:
+      windows-x64:
+        type: npm
+        package: "@elastic/cli"
+        bin: "node_modules/.bin/elastic.cmd"
+      macos-arm64:
+        type: npm
+        package: "@elastic/cli"
+        bin: "node_modules/.bin/elastic"
+
+  vercel:
+    name: Vercel CLI
+    version: "55.0.0"
+    official: "https://vercel.com/docs/cli"
+    source:
+      type: npm
+      package: "vercel"
+    assets:
+      windows-x64:
+        type: npm
+        package: "vercel"
+        bin: "node_modules/.bin/vercel.cmd"
+      macos-arm64:
+        type: npm
+        package: "vercel"
+        bin: "node_modules/.bin/vercel"
+
+  wrangler:
+    name: Cloudflare Wrangler
+    version: "4.169.1"
+    official: "https://developers.cloudflare.com/workers/wrangler/"
+    source:
+      type: npm
+      package: "wrangler"
+    assets:
+      windows-x64:
+        type: npm
+        package: "wrangler"
+        bin: "node_modules/.bin/wrangler.cmd"
+      macos-arm64:
+        type: npm
+        package: "wrangler"
+        bin: "node_modules/.bin/wrangler"
+
+  tccli:
+    name: Tencent Cloud CLI
+    version: "3.1.125.1"
+    official: "https://cloud.tencent.com/document/product/440/6176"
+    source:
+      type: pypi
+      package: "tccli"
+    assets:
+      windows-x64:
+        type: pypi
+        package: "tccli"
+        bin: "tccli.py"
+      macos-arm64:
+        type: pypi
+        package: "tccli"
+        bin: "tccli.py"
+
+  aws:
+    name: AWS CLI
+    version: "2.42.7"
+    official: "https://aws.amazon.com/cli/"
+    source:
+      type: github-tags
+      repo: aws/aws-cli
+    assets:
+      windows-x64:
+        url: "https://awscli.amazonaws.com/AWSCLIV2-{version}.msi"
+        bin: "Amazon/AWSCLIV2/aws.exe"
+      macos-arm64:
+        url: "https://awscli.amazonaws.com/AWSCLIV2-{version}.pkg"
+        bin: "expanded/aws-cli.pkg/Payload/aws-cli/aws"
