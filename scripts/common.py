@@ -121,6 +121,13 @@ def load_config(config_path: Path = CONFIG_FILE) -> Dict[str, Any]:
     return data
 
 
+def configured_version(spec: Dict[str, Any], plat: str) -> str:
+    asset = spec.get("assets", {}).get(plat)
+    if asset is None:
+        return ""
+    return str(asset.get("version", spec["version"])).strip()
+
+
 def fetch_bytes(url: str, headers: Optional[Dict[str, str]] = None, timeout: int = 60) -> bytes:
     """Download bytes from a URL using environment HTTP(S) proxies when set."""
     req_headers = {"User-Agent": USER_AGENT}

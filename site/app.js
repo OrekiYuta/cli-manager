@@ -17,6 +17,17 @@ async function loadData() {
     }
 }
 
+function renderPlatformVersions(tool) {
+    const labels = { "macos-arm64": "macOS", "windows-x64": "Windows" };
+    const rows = Object.entries(labels).map(([platform, label]) => {
+        const version = tool.currentVersions?.[platform] ??
+            (tool.platforms?.includes(platform) ? tool.currentVersion : null);
+        const value = version ? `v${escapeHtml(version)}` : "Not configured";
+        return `<dt>${label}</dt><dd><code class="version-code">${value}</code></dd>`;
+    });
+    return `<dl class="platform-versions">${rows.join("")}</dl>`;
+}
+
 function renderTable(data) {
     const tbody = document.getElementById("cli-tbody");
     const tools = Array.isArray(data?.tools) ? data.tools : [];
@@ -47,10 +58,10 @@ function renderTable(data) {
                     <span class="tool-id">${escapeHtml(tool.id)}</span>
                     <span class="tool-name">${escapeHtml(tool.name)}</span>
                 </th>
-                <td><code class="version-code">v${escapeHtml(tool.currentVersion)}</code></td>
+                <td>${renderPlatformVersions(tool)}</td>
                 <td><code class="version-code">v${escapeHtml(tool.latestVersion)}</code></td>
                 <td><span class="badge ${badgeClass}">${badgeText}</span></td>
-                <td><a class="official-link" href="${officialUrl}" target="_blank" rel="noopener noreferrer">${officialUrl}</a></td>
+                <td><a class="official-link" href="${officialUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(tool.name)} ↗</a></td>
             </tr>`;
         })
         .join("");

@@ -8,7 +8,7 @@ import json
 import sys
 from typing import Any, Dict, List
 
-from common import CONFIG_FILE, SITE_DATA_FILE, load_config, log, query_latest_version
+from common import CONFIG_FILE, SITE_DATA_FILE, configured_version, load_config, log, query_latest_version
 
 
 def parse_semver_tuple(ver: str) -> tuple:
@@ -65,11 +65,13 @@ def main() -> int:
             error_msg = str(exc)
             log("WARN", f"{tool_id}: failed to query latest ({exc}); keeping {latest_version}")
 
-        update_available = is_update_available(current_version, latest_version)
+        versions = {plat: configured_version(spec, plat) for plat in platforms}
+        update_available = any(is_update_available(ver, latest_version) for ver in versions.values())
         entry: Dict[str, Any] = {
             "id": tool_id,
             "name": spec.get("name", tool_id),
             "currentVersion": current_version,
+            "currentVersions": versions,
             "latestVersion": latest_version,
             "updateAvailable": update_available,
             "officialUrl": official_url,

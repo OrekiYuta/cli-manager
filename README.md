@@ -91,6 +91,8 @@ cli doctor --json
 2. When you decide to upgrade a tool, update its `version` field in `cli-config.yaml` and commit the change.
 3. On each machine, pull the repository and run `cli update <tool>` (or `cli update --all`).
 
+Each platform inherits the tool's `version`. To pin a different release for one OS, add `version: "..."` inside its existing `assets.macos-arm64` or `assets.windows-x64` mapping. The installer, `cli list`, and dashboard use the same effective pin. The dashboard lists both pins and counts a tool once if either platform is behind; it does not collect installed versions from your computers.
+
 ## License
 
 [MIT](LICENSE) © 2026 OrekiYuta

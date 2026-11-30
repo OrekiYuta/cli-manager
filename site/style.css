@@ -234,6 +234,18 @@ tbody th {
     margin-top: 2px;
 }
 
+.platform-versions {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: .3rem .85rem;
+}
+
+.platform-versions dt {
+    color: var(--text-secondary);
+    font-size: .8rem;
+}
+
 .version-code {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-variant-numeric: tabular-nums;

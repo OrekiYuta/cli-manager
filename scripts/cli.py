@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional
 
 from common import (
     CONFIG_FILE,
+    configured_version,
     EXEC_DIR,
     detect_platform,
     ensure_executable,
@@ -127,7 +128,7 @@ def install_or_update_tool(
     force: bool = False,
 ) -> bool:
     """Download/install, verify, and shim one CLI tool for the current platform."""
-    target_version = str(tool_spec["version"]).strip()
+    target_version = configured_version(tool_spec, plat)
     assets = tool_spec.get("assets") or {}
     asset_spec = assets.get(plat)
     if not asset_spec:
@@ -286,7 +287,7 @@ def cmd_list(config: Dict[str, Any], plat: str, as_json: bool = False) -> int:
             {
                 "id": tool_id,
                 "name": spec.get("name", tool_id),
-                "configured_version": str(spec.get("version", "")),
+                "configured_version": configured_version(spec, plat),
                 "installed_version": meta.get("version") if meta else None,
                 "official": spec.get("official", ""),
             }
@@ -328,7 +329,7 @@ def cmd_doctor(config: Dict[str, Any], plat: str, as_json: bool = False) -> int:
         report_tools.append(
             {
                 "id": tool_id,
-                "configured_version": str(spec.get("version", "")),
+                "configured_version": configured_version(spec, plat),
                 "installed_version": meta.get("version") if meta else None,
                 "shim_exists": expected_shim.exists(),
                 "which": resolved,
