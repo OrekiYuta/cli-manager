@@ -2,10 +2,11 @@ name: Check CLI Versions
 
 on:
   schedule:
-    - cron: '20 0 * * *'
+    - cron: '0 0 * * 1'
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write

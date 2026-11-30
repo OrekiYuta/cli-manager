@@ -9,7 +9,7 @@ All CLI tools and their approved baseline versions are declared in `cli-config.y
 - **Single Configuration (`cli-config.yaml`)**: Declares which CLI tools to manage, their pinned current versions, official links, and per-OS download assets.
 - **Global Shims for AI & Terminal Use**: `setup-path` adds `cli-exec/<platform>/bin` to the user `PATH` once and creates a global `cli` command plus per-tool shims (`gh`, `uv`, `opencode`, `claude`, etc.).
 - **Zero Third-Party Python Dependencies**: Written in pure Python 3 standard library (`urllib`, `zipfile`, `tarfile`, `hashlib`, etc.).
-- **Daily Version Dashboard (GitHub Pages)**: A single scheduled GitHub Actions workflow checks upstream latest versions daily, updates `site/data.json`, and publishes the status dashboard to GitHub Pages without touching your pinned versions.
+- **Weekly Version Dashboard (GitHub Pages)**: A single scheduled GitHub Actions workflow checks upstream latest versions weekly, updates `site/data.json`, and publishes the status dashboard to GitHub Pages without touching your pinned versions.
 
 ## Repository Layout
 
@@ -35,7 +35,7 @@ cli-manager/
 │   └── data.json
 └── .github/
     └── workflows/
-        └── check-versions.yml     # Daily upstream version check & Pages deployment
+        └── check-versions.yml     # Weekly upstream version check & Pages deployment
 ```
 
 ## Quick Start
