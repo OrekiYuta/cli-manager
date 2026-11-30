@@ -1,0 +1,15 @@
+# Downloaded CLI binaries and local shims
+cli-exec/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.tmp

@@ -1,0 +1,53 @@
+{
+  "checkedAt": "2026-11-30T17:14:56Z",
+  "tools": [
+    {
+      "id": "gh",
+      "name": "GitHub CLI",
+      "currentVersion": "2.96.0",
+      "latestVersion": "2.106.0",
+      "updateAvailable": true,
+      "officialUrl": "https://cli.github.com/",
+      "platforms": [
+        "windows-x64",
+        "macos-arm64"
+      ]
+    },
+    {
+      "id": "uv",
+      "name": "uv",
+      "currentVersion": "0.11.30",
+      "latestVersion": "0.13.10",
+      "updateAvailable": true,
+      "officialUrl": "https://docs.astral.sh/uv/",
+      "platforms": [
+        "windows-x64",
+        "macos-arm64"
+      ]
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode CLI",
+      "currentVersion": "2.3.0",
+      "latestVersion": "2.4.3",
+      "updateAvailable": true,
+      "officialUrl": "https://opencode.ai/",
+      "platforms": [
+        "windows-x64",
+        "macos-arm64"
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "currentVersion": "2.1.183",
+      "latestVersion": "2.1.332",
+      "updateAvailable": true,
+      "officialUrl": "https://docs.anthropic.com/en/docs/claude-code/overview",
+      "platforms": [
+        "windows-x64",
+        "macos-arm64"
+      ]
+    }
+  ]
+}

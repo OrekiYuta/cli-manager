@@ -1,0 +1,66 @@
+version: 1
+
+tools:
+  gh:
+    name: GitHub CLI
+    version: "2.96.0"
+    official: "https://cli.github.com/"
+    source:
+      type: github-release
+      repo: cli/cli
+    assets:
+      windows-x64:
+        url: "https://github.com/cli/cli/releases/download/v{version}/gh_{version}_windows_amd64.zip"
+        bin: "bin/gh.exe"
+        checksum_url: "https://github.com/cli/cli/releases/download/v{version}/gh_{version}_checksums.txt"
+      macos-arm64:
+        url: "https://github.com/cli/cli/releases/download/v{version}/gh_{version}_macOS_arm64.zip"
+        bin: "gh_{version}_macOS_arm64/bin/gh"
+        checksum_url: "https://github.com/cli/cli/releases/download/v{version}/gh_{version}_checksums.txt"
+
+  uv:
+    name: uv
+    version: "0.11.30"
+    official: "https://docs.astral.sh/uv/"
+    source:
+      type: github-release
+      repo: astral-sh/uv
+    assets:
+      windows-x64:
+        url: "https://github.com/astral-sh/uv/releases/download/{version}/uv-x86_64-pc-windows-msvc.zip"
+        bin: "uv.exe"
+        checksum_url: "https://github.com/astral-sh/uv/releases/download/{version}/uv-x86_64-pc-windows-msvc.zip.sha256"
+      macos-arm64:
+        url: "https://github.com/astral-sh/uv/releases/download/{version}/uv-aarch64-apple-darwin.tar.gz"
+        bin: "uv-aarch64-apple-darwin/uv"
+        checksum_url: "https://github.com/astral-sh/uv/releases/download/{version}/uv-aarch64-apple-darwin.tar.gz.sha256"
+
+  opencode:
+    name: OpenCode CLI
+    version: "2.3.0"
+    official: "https://opencode.ai/"
+    source:
+      type: npm
+      package: "@opencode/cli"
+    assets:
+      windows-x64:
+        url: "https://registry.npmjs.org/@opencode/cli-windows-x64/-/cli-windows-x64-{version}.tgz"
+        bin: "package/bin/opencode.exe"
+      macos-arm64:
+        url: "https://registry.npmjs.org/@opencode/cli-darwin-arm64/-/cli-darwin-arm64-{version}.tgz"
+        bin: "package/bin/opencode"
+
+  claude:
+    name: Claude Code
+    version: "2.1.183"
+    official: "https://docs.anthropic.com/en/docs/claude-code/overview"
+    source:
+      type: text-url
+      url: "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/latest"
+    assets:
+      windows-x64:
+        url: "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/{version}/win32-x64/claude.exe"
+        bin: "claude.exe"
+      macos-arm64:
+        url: "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/{version}/darwin-arm64/claude"
+        bin: "claude"

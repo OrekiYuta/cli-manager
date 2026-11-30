@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>CLI Manager</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <main class="container">
+        <header class="top-bar">
+            <div>
+                <h1>CLI Manager</h1>
+                <p class="subtitle">Configured baseline versions vs. upstream latest releases</p>
+            </div>
+            <div class="stats">
+                <span class="stat"><span class="dot green"></span> <span id="stat-up-to-date">-</span> up to date</span>
+                <span class="stat"><span class="dot orange"></span> <span id="stat-outdated">-</span> update available</span>
+                <span class="meta" id="checked-at"></span>
+            </div>
+        </header>
+
+        <div tabindex="0" role="region" aria-labelledby="cli-table-caption" class="table-wrapper">
+            <table>
+                <caption id="cli-table-caption" class="sr-only">Managed CLI versions and official links</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Tool</th>
+                        <th scope="col">Current Version</th>
+                        <th scope="col">Latest Version</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Official CLI</th>
+                    </tr>
+                </thead>
+                <tbody id="cli-tbody">
+                    <tr>
+                        <td colspan="5" class="empty-cell">Loading CLI version data…</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="./app.js"></script>
+</body>
+</html>

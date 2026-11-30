@@ -1,0 +1,88 @@
+# cli-manager
+
+Unified CLI version tracker and local binary installer for **Windows (`windows-x64`)** and **macOS Apple Silicon (`macos-arm64`)**.
+
+All CLI tools and their approved baseline versions are declared in `cli-config.yaml`. Binaries are downloaded directly from official upstream releases into `cli-exec/<platform>/` on each machine (ignored by Git) and exposed globally via a single user `PATH` shim directory (`cli-exec/<platform>/bin/`), so both humans and AI coding agents can invoke tools from any working directory without `cd`-ing into this repository.
+
+## Features
+
+- **Single Configuration (`cli-config.yaml`)**: Declares which CLI tools to manage, their pinned current versions, official links, and per-OS download assets.
+- **Global Shims for AI & Terminal Use**: `setup-path` adds `cli-exec/<platform>/bin` to the user `PATH` once and creates a global `cli` command plus per-tool shims (`gh`, `uv`, `opencode`, `claude`, etc.).
+- **Zero Third-Party Python Dependencies**: Written in pure Python 3 standard library (`urllib`, `zipfile`, `tarfile`, `hashlib`, etc.).
+- **Daily Version Dashboard (GitHub Pages)**: A single scheduled GitHub Actions workflow checks upstream latest versions daily, updates `site/data.json`, and publishes the status dashboard to GitHub Pages without touching your pinned versions.
+
+## Repository Layout
+
+```text
+cli-manager/
+├── README.md
+├── cli-config.yaml                # CLI definitions, current versions, and upstream URLs
+├── scripts/
+│   ├── common.py                  # Config parser, platform detection, download & checksum helpers
+│   ├── cli.py                     # Local installer: setup-path / install / update / list / doctor
+│   └── check_versions.py          # Upstream version checker for GitHub Pages
+├── cli-exec/                      # Local downloaded binaries & shims (gitignored)
+│   ├── windows-x64/
+│   │   ├── <tool>/                # Extracted tool payload
+│   │   └── bin/                   # Command shims (.cmd) added to user PATH
+│   └── macos-arm64/
+│       ├── <tool>/                # Extracted tool payload
+│       └── bin/                   # Symlink shims added to user PATH
+├── site/                          # GitHub Pages dashboard (Current vs. Latest + Official URL)
+│   ├── index.html
+│   ├── style.css
+│   ├── app.js
+│   └── data.json
+└── .github/
+    └── workflows/
+        └── check-versions.yml     # Daily upstream version check & Pages deployment
+```
+
+## Quick Start
+
+### 1. Register the shim directory in your user `PATH` (once per machine)
+
+**Windows (PowerShell or Git Bash):**
+
+```bash
+py scripts/cli.py setup-path
+```
+
+**macOS (Apple Silicon):**
+
+```bash
+python3 scripts/cli.py setup-path
+```
+
+Restart your terminal (or coding agent) once so the updated `PATH` takes effect. After that, the `cli` command and all installed CLI shims are available from any directory.
+
+### 2. Install or update CLI tools
+
+```bash
+# Install all tools configured in cli-config.yaml
+cli install --all
+
+# Install or update a single tool
+cli install gh
+cli update opencode
+
+# Re-download all tools to match cli-config.yaml
+cli update --all
+```
+
+### 3. Inspect installed status & PATH health
+
+```bash
+# Compare configured versions with locally installed versions
+cli list
+
+# Verify PATH registration and check if any tool is shadowed by another installation
+cli doctor
+cli doctor --json
+```
+
+## Upgrading a CLI Version
+
+1. Check the GitHub Pages dashboard (or run `python3 scripts/check_versions.py`) to compare **Current Version** against **Latest Version**.
+2. When you decide to upgrade a tool, update its `version` field in `cli-config.yaml` and commit the change.
+3. On each machine, pull the repository and run `cli update <tool>` (or `cli update --all`).
