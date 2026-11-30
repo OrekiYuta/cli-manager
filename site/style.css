@@ -84,9 +84,17 @@ body {
 }
 
 .container {
-    max-width: 900px;
+    width: 80%;
+    max-width: 1600px;
     margin: 0 auto;
-    padding: 56px 24px;
+    padding: 56px 0;
+}
+
+@media (max-width: 768px) {
+    .container {
+        width: 92%;
+        padding: 32px 0;
+    }
 }
 
 .top-bar {
@@ -99,9 +107,18 @@ body {
 }
 
 .top-bar h1 {
-    font-size: 30px;
+    font-size: 32px;
     font-weight: 700;
     letter-spacing: -0.03em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.top-bar h1 img {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
 }
 
 .subtitle {
@@ -147,11 +164,11 @@ body {
 .table-wrapper {
     overflow: auto;
     max-inline-size: 100%;
-    max-block-size: min(640px, 80vh);
+    max-block-size: min(760px, 82vh);
     container-type: inline-size;
     background: var(--card-bg);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 16px;
     box-shadow: var(--shadow);
 }
 
@@ -159,7 +176,7 @@ table {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 14px;
+    font-size: 15px;
     --label-2: "Current Version";
     --label-3: "Latest Version";
     --label-4: "Status";
@@ -175,7 +192,7 @@ thead {
 
 th,
 td {
-    padding: 14px 18px;
+    padding: 16px 22px;
     text-align: left;
     border-block-end: 1px solid var(--border);
     white-space: nowrap;

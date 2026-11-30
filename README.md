@@ -29,13 +29,15 @@ cli-manager/
 │       ├── <tool>/                # Extracted tool payload
 │       └── bin/                   # Symlink shims added to user PATH
 ├── site/                          # GitHub Pages dashboard (Current vs. Latest + Official URL)
+│   ├── favicon.svg
 │   ├── index.html
 │   ├── style.css
 │   ├── app.js
 │   └── data.json
-└── .github/
-    └── workflows/
-        └── check-versions.yml     # Weekly upstream version check & Pages deployment
+├── .github/
+│   └── workflows/
+│       └── check-versions.yml     # Weekly upstream version check & Pages deployment
+└── LICENSE
 ```
 
 ## Quick Start
@@ -86,3 +88,7 @@ cli doctor --json
 1. Check the GitHub Pages dashboard (or run `python3 scripts/check_versions.py`) to compare **Current Version** against **Latest Version**.
 2. When you decide to upgrade a tool, update its `version` field in `cli-config.yaml` and commit the change.
 3. On each machine, pull the repository and run `cli update <tool>` (or `cli update --all`).
+
+## License
+
+[MIT](LICENSE) © 2026 OrekiYuta

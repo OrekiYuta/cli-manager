@@ -5,22 +5,16 @@ on:
     - cron: '0 0 * * 1'
   workflow_dispatch:
 
-permissions:
-  actions: read
-  contents: write
-  pages: write
-  id-token: write
-
 concurrency:
   group: "pages-and-version-check"
   cancel-in-progress: false
 
 jobs:
-  check-and-deploy:
+  check-versions:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: write
+      pages: write
 
     steps:
       - name: Checkout repository
@@ -47,10 +41,21 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: './site'
 
+  deploy-pages:
+    needs: check-versions
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
